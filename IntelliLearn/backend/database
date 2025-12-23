@@ -1,0 +1,118 @@
+-- Drop existing tables if they exist
+DROP TABLE IF EXISTS class_schedule;
+DROP TABLE IF EXISTS teaching_recommendation;
+DROP TABLE IF EXISTS application;
+DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS student_upload;
+DROP TABLE IF EXISTS exercise;
+DROP TABLE IF EXISTS information_form;
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS subject;
+
+
+-- Subject table: Stores all subjects
+CREATE TABLE subject (
+                         id INT PRIMARY KEY AUTO_INCREMENT,
+                         subject VARCHAR(255) NOT NULL            -- Subject name
+);
+
+-- User table: Stores all types of users including admins, students, and instructors
+CREATE TABLE user (
+                      id INT PRIMARY KEY AUTO_INCREMENT,
+                      username VARCHAR(255) NOT NULL,
+                      password VARCHAR(255) NOT NULL,
+                      role INT NOT NULL,                       -- Role (1-Admin, 2-Student, 3-Instructor)
+                      subject_id INT NULL,                     -- Subject ID (nullable for non-instructors)
+                      status INT,                              -- User status
+                      create_time DATETIME,                    -- Creation time
+                      update_time DATETIME,                    -- Last update time
+                      isDelete INT DEFAULT 0,                  -- Logical deletion flag (0-not deleted, 1-deleted)
+                      FOREIGN KEY (subject_id) REFERENCES Subject(id)
+);
+
+
+
+-- ClassSchedule table: Tracks the schedule of classes between students and instructors
+CREATE TABLE class_schedule (
+                                id INT PRIMARY KEY AUTO_INCREMENT,
+                                stu_id INT,                              -- Student ID
+                                instr_id INT,                            -- Instructor ID
+                                subject_id INT,                          -- Subject ID
+                                time DATETIME,                           -- Class start time
+                                end_time DATETIME,                       -- Class end time (optional)
+                                create_time DATE,                        -- Creation time
+                                FOREIGN KEY (stu_id) REFERENCES User(id),
+                                FOREIGN KEY (instr_id) REFERENCES User(id),
+                                FOREIGN KEY (subject_id) REFERENCES Subject(id)
+);
+
+-- InformationForm table: Stores student information for generating exercises
+CREATE TABLE information_form (
+                                  id INT PRIMARY KEY AUTO_INCREMENT,
+                                  stu_id INT,                              -- Student ID
+                                  information_form_id INT,                 -- Information Form ID
+                                  name VARCHAR(255),                       -- Student's name
+                                  gender VARCHAR(50),                      -- Gender
+                                  subject_id INT,                          -- Subject ID
+                                  grade VARCHAR(50),                       -- Grade
+                                  email VARCHAR(255),                      -- Email
+                                  goal TEXT,                               -- Learning goal
+                                  preferred_times TEXT,                    -- 新增字段，存储学生偏好时间
+                                  additionalNotes TEXT,                    -- Additional notes
+                                  FOREIGN KEY (stu_id) REFERENCES User(id),
+                                  FOREIGN KEY (information_form_id) REFERENCES information_form(id),
+                                  FOREIGN KEY (subject_id) REFERENCES Subject(id)
+);
+
+CREATE TABLE application (
+                             id INT PRIMARY KEY AUTO_INCREMENT,        -- Application ID
+                             stu_id INT NOT NULL,                      -- Student ID
+                             instr_id INT NOT NULL,                    -- Instructor ID
+                             firsttime DATETIME,                       -- First agreed time
+                             secondtime DATETIME,                      -- Second agreed time
+                             thirdtime DATETIME,                       -- Third agreed time
+                             FOREIGN KEY (stu_id) REFERENCES user(id), -- Foreign key linking to the user table for the student
+                             FOREIGN KEY (instr_id) REFERENCES user(id) -- Foreign key linking to the user table for the instructor
+);
+
+-- Exercise table: Tracks exercises or tests assigned to students
+CREATE TABLE exercise (
+                          id INT PRIMARY KEY AUTO_INCREMENT,
+                          stu_id INT,                              -- Student ID
+                          content TEXT,                            -- Exercise content generated by AI
+                          assigned_time DATETIME,                  -- Time when the exercise was assigned
+                          status INT DEFAULT 0,                    -- Exercise status (0-incomplete, 1-complete)
+                          FOREIGN KEY (stu_id) REFERENCES User(id)
+);
+
+-- StudentUpload table: Tracks the exercises uploaded by students
+CREATE TABLE student_upload (
+                                id INT PRIMARY KEY AUTO_INCREMENT,
+                                exercise_id INT,                         -- Exercise ID
+                                stu_id INT,                              -- Student ID
+                                upload_time DATETIME,                    -- Upload time
+                                content TEXT,                            -- content of the Studentupload
+                                FOREIGN KEY (exercise_id) REFERENCES Exercise(id),
+                                FOREIGN KEY (stu_id) REFERENCES User(id)
+);
+
+-- Report table: Stores AI-generated reports based on student exercises
+CREATE TABLE Report (
+                        id INT PRIMARY KEY AUTO_INCREMENT,
+                        upload_id INT,                           -- Upload ID (from StudentUpload)
+                        report_content TEXT,                     -- Content of the AI-generated report
+                        report_time DATETIME,                    -- Time the report was generated
+                        FOREIGN KEY (upload_id) REFERENCES Student_Upload(id)
+);
+
+-- TeachingRecommendation table: AI-generated teaching recommendations based on reports
+CREATE TABLE teaching_recommendation (
+                                         id INT PRIMARY KEY AUTO_INCREMENT,
+                                         report_id INT,                           -- Report ID
+                                         instr_id INT,                            -- Instructor ID
+                                         application_id INT,                      -- Application ID
+                                         recommendation_content TEXT,             -- AI-generated teaching recommendation content
+                                         create_time DATETIME,                    -- Time the recommendation was generated
+                                         FOREIGN KEY (report_id) REFERENCES Report(id),
+                                         FOREIGN KEY (instr_id) REFERENCES User(id)
+);

@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+
+  ai:
+    openai:
+      api-key: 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 # your key
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.7
+
+
+  application:
+    name: intelli-learn
+
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/intelli_learn
+    username: root
+    password:
+
+ai:
+  api:
+    key: "AIzaSyCiqJ8V-M0_O_Jo9MW0bd893MYGYRatJwBE"
+  endpoint:
+    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent"
+

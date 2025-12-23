@@ -1,29 +1,11 @@
-<template>
-  <div id="app">
-    <img alt="Vue logo" src="./assets/logo.png">
-    <LoginPage />
-  </div>
-</template>
-
-<script>
-import LoginPage from './components/LoginPage.vue';
-
-export default {
-  components: {
-    LoginPage
-  },
-  name: 'App',
-  };
+<script setup>
+  
 </script>
 
-<style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
-/* 样式可根据需要添加 */
+<template>
+  <router-view></router-view>
+</template>
+
+<style scoped>
+
 </style>
